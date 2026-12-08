@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
+  <title>TOEIC 500 · Lịch học</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="plan.js" defer></script>
+  <script src="vocab-data.js" defer></script>
+  <script src="vocab.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>TOEIC <strong>500</strong></span></div>
+      <nav aria-label="Điều hướng">
+        <button type="button" data-view="today" aria-current="page">Buổi học</button>
+        <button type="button" data-view="roadmap">Lộ trình</button>
+        <button type="button" data-view="vocab">Từ vựng</button>
+        <button type="button" data-view="library">Tài liệu</button>
+      </nav>
+      <button type="button" id="settings" class="plain settings">Ngày bắt đầu</button>
+    </div>
+  </header>
+
+  <main id="main" class="workspace"></main>
+  <noscript>Hãy bật JavaScript trong trình duyệt để xem lịch học.</noscript>
+  <p id="notice" class="notice" role="status" hidden></p>
+
+  <dialog id="start-dialog" aria-labelledby="start-title">
+    <form id="start-form">
+      <h2 id="start-title">Ngày bắt đầu</h2>
+      <p>Chọn ngày bạn muốn đặt làm buổi đầu. Các mục đã đánh dấu vẫn đi theo thứ tự buổi học.</p>
+      <label for="start-date">Ngày của tuần 1 · buổi 1</label>
+      <input id="start-date" name="start" type="date" required>
+      <div class="dialog-actions">
+        <button type="button" class="outlined" id="cancel-start">Hủy</button>
+        <button class="primary" type="submit">Lưu ngày</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
