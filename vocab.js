@@ -99,10 +99,10 @@ const VOCAB = (() => {
     return message;
   }
 
-  function addCard(fields) {
-    const phrase = fields.get("phrase").trim();
-    const meaning = fields.get("meaning").trim();
-    const example = fields.get("example").trim();
+  function addPhrase(phraseText, meaningText, exampleText = "") {
+    const phrase = phraseText.trim();
+    const meaning = meaningText.trim();
+    const example = exampleText.trim();
     if (!phrase || !meaning) return "Nhập cụm tiếng Anh và nghĩa tiếng Việt.";
     let error = "";
     update(current => {
@@ -247,7 +247,8 @@ const VOCAB = (() => {
     find("#vocab-add").addEventListener("submit", event => {
       event.preventDefault();
       const form = event.currentTarget;
-      const error = addCard(new FormData(form));
+      const fields = new FormData(form);
+      const error = addPhrase(fields.get("phrase"), fields.get("meaning"), fields.get("example"));
       find("#vocab-add-status").textContent = error || "Đã thêm. Cụm này được ưu tiên trong nhóm thẻ mới.";
       if (error) return;
       form.reset();
@@ -261,5 +262,5 @@ const VOCAB = (() => {
     renderSearch();
   }
 
-  return { mount };
+  return { mount, addPhrase };
 })();

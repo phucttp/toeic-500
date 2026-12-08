@@ -3,13 +3,14 @@
 const scope = new URL(self.registration.scope);
 const cachePrefix = `toeic500-shell:${scope.pathname}:`;
 // Bump the version when changing an app file in this list.
-const cacheName = `${cachePrefix}v1`;
+const cacheName = `${cachePrefix}v2`;
 const shell = new Set([
   "index.html",
   "style.css",
   "plan.js",
   "vocab-data.js",
   "vocab.js",
+  "reading-ai.js",
   "app.js",
   "install.js",
   "manifest.webmanifest",

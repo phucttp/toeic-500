@@ -272,3 +272,32 @@ dialog input { display: block; width: 100%; padding: 7px; border: 1px solid var(
   .task { padding-inline: 10px; grid-template-columns: 54px minmax(0, 1fr) auto; }
   .task-time b { font-size: 16px; }
 }
+
+/* Optional online reading generator and offline saved readings. */
+.ai-generator { margin-bottom: 18px; }
+.ai-generator > summary { padding: 14px 20px; color: var(--blue-strong); font-weight: 800; cursor: pointer; }
+.ai-generator > summary:focus-visible { outline-offset: -4px; }
+.ai-content { padding: 0 20px 18px; }
+.ai-fields, .ai-connection { display: grid; gap: 8px 14px; margin-bottom: 12px; }
+.ai-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ai-form { max-width: 680px; }
+.ai-form label, .ai-result > label { display: grid; gap: 4px; font-size: 14px; font-weight: 750; }
+.ai-connection summary { cursor: pointer; font-size: 14px; font-weight: 750; }
+.ai-connection label { margin-top: 8px; }
+.ai-generator input, .ai-generator select { width: 100%; min-width: 0; padding: 8px; background: white; color: var(--ink); border: 1px solid var(--line); }
+.ai-generator select { font: inherit; }
+.ai-status, .ai-hint, .ai-word-status { color: var(--muted); font-size: 14px; margin-top: 7px; }
+.ai-result:not(:empty) { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; }
+.ai-result > label { max-width: 480px; }
+.ai-lesson h3 { margin: 14px 0 8px; font-size: 23px; }
+.ai-lesson h4 { margin: 14px 0 4px; }
+.ai-lesson ol { margin-top: 4px; padding-left: 23px; }
+.ai-words { list-style: none; padding: 0; margin: 0; }
+.ai-words li { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #e2e8f0; }
+.ai-words li p { color: var(--muted); }
+.ai-words button { flex-shrink: 0; }
+.ai-words button:disabled { color: var(--muted); text-decoration: none; }
+@media (max-width: 520px) {
+  .ai-fields { grid-template-columns: 1fr; }
+  .ai-words li { display: grid; gap: 3px; }
+}

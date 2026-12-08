@@ -217,6 +217,7 @@
         <h1 id="page-title" tabindex="-1">Tài liệu học</h1>
         <p>Đọc một đoạn, tự trả lời rồi mở đáp án. Thử dùng một cụm mới để mô tả drone của bạn.</p>
       </header>
+      <section id="reading-generator" aria-label="Bài đọc tạo bằng Gemini"></section>
       <div class="library-grid">
         <section class="lessons" aria-label="Bài đọc có đáp án">${lessons.map((lesson, id) => `
           <details class="lesson framed" id="lesson-${id}" ${id === chosenLesson ? "open" : ""}>
@@ -235,6 +236,7 @@
           ${Object.keys(resources).map(key => `<section><span class="eyebrow">${resources[key].source}</span><h3>${external(key)}</h3><p>${resources[key].detail}</p></section>`).join("")}
         </aside>
       </div>`;
+    READING_AI.mount(main.querySelector("#reading-generator"));
   }
 
   function show(view, anchor) {
