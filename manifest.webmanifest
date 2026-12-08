@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "TOEIC 500",
+  "short_name": "TOEIC 500",
+  "description": "Lịch ôn TOEIC 26 tuần, bài đọc về drone và thẻ từ vựng lặp lại ngắt quãng.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f0f2f5",
+  "theme_color": "#111111",
+  "icons": [
+    {
+      "src": "icons/app-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/app-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

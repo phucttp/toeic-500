@@ -5,7 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111111">
   <title>TOEIC 500 · Lịch học</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/app-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/app-192.png">
   <link rel="stylesheet" href="style.css">
+  <script src="install.js" defer></script>
   <script src="plan.js" defer></script>
   <script src="vocab-data.js" defer></script>
   <script src="vocab.js" defer></script>
@@ -21,7 +25,10 @@
         <button type="button" data-view="vocab">Từ vựng</button>
         <button type="button" data-view="library">Tài liệu</button>
       </nav>
-      <button type="button" id="settings" class="plain settings">Ngày bắt đầu</button>
+      <div class="top-actions">
+        <button type="button" id="settings" class="plain settings">Ngày bắt đầu</button>
+        <button type="button" id="install-app" class="plain settings install-app" hidden>Cách cài</button>
+      </div>
     </div>
   </header>
 
@@ -39,6 +46,14 @@
         <button type="button" class="outlined" id="cancel-start">Hủy</button>
         <button class="primary" type="submit">Lưu ngày</button>
       </div>
+    </form>
+  </dialog>
+  <dialog id="install-dialog" aria-labelledby="install-title">
+    <h2 id="install-title">Cài TOEIC 500</h2>
+    <p>Mở trang bằng Chrome. Trong trình đơn <strong>⋮</strong>, chọn <strong>Cài đặt và tạo lối tắt</strong>, rồi chọn <strong>Cài đặt</strong> hoặc <strong>Cài đặt ứng dụng</strong>.</p>
+    <p>Sau lần mở có mạng, lịch học, thẻ từ và bài đọc có sẵn để dùng offline.</p>
+    <form method="dialog" class="dialog-actions">
+      <button type="submit" class="primary">Đã hiểu</button>
     </form>
   </dialog>
 </body>

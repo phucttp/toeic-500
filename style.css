@@ -43,8 +43,11 @@ nav button, .plain { border: 0; background: transparent; color: inherit; font-we
 nav button { padding: 0 15px; color: #cbd5e1; border-bottom: 3px solid transparent; margin-bottom: -3px; white-space: nowrap; }
 nav button:hover { background: #252b34; color: white; }
 nav button[aria-current] { color: white; border-color: #8cb3ff; background: #22314c; }
-.settings { margin-left: auto; padding: 8px 12px; color: #dee8f9; font-size: 13px; white-space: nowrap; border: 1px solid #576377; }
+.top-actions { margin-left: auto; display: flex; gap: 8px; }
+.settings { padding: 8px 12px; color: #dee8f9; font-size: 13px; white-space: nowrap; border: 1px solid #576377; }
 .settings:hover { background: #252b34; }
+.install-app { color: white; background: var(--blue-strong); border-color: #7ba8ff; }
+.install-app:hover { background: var(--blue); }
 .workspace { width: min(1160px, calc(100% - 64px)); margin: 32px auto 48px; }
 .hero {
   --cut: 20px;
@@ -244,6 +247,10 @@ dialog input { display: block; width: 100%; padding: 7px; border: 1px solid var(
 }
 @media (max-width: 640px) {
   .topbar-inner { min-height: 0; flex-wrap: wrap; padding-top: 9px; }
+  .brand { gap: 7px; font-size: 16px; }
+  .brand-mark { width: 22px; height: 22px; }
+  .top-actions { gap: 6px; }
+  .top-actions .settings { padding: 5px 6px; font-size: 12px; min-height: 32px; }
   nav { order: 3; width: 100%; height: 43px; }
   nav button { flex: 1; font-size: 14px; padding: 0 5px; }
   .workspace { margin-top: 18px; }
