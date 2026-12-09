@@ -3,7 +3,7 @@
 const scope = new URL(self.registration.scope);
 const cachePrefix = `toeic500-shell:${scope.pathname}:`;
 // Bump the version for changes to the app shell. Updated reading packs refresh separately.
-const cacheName = `${cachePrefix}v4`;
+const cacheName = `${cachePrefix}v5`;
 const shell = new Set([
   "index.html",
   "style.css",
@@ -26,6 +26,7 @@ self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(cacheName);
     await cache.addAll([...shell].map(url => new Request(url, { cache: "reload" })));
+    await self.skipWaiting();
   })());
 });
 

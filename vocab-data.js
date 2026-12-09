@@ -111,6 +111,8 @@ const VOCAB_DECK = (() => {
     const match = droneCards[Math.floor(index / 3)];
     return index % 3 === 2 && match ? [card, match] : [card];
   });
+  // A tab opened before the service worker updated may still have the old HTML.
+  if (typeof VOCAB_EXPANSION === "undefined") return core;
   const conversation = VOCAB_EXPANSION.conversation.map(([phrase, meaning, enId, viId, enAuthor, viAuthor, topic]) => ({
     id: "tatoeba-" + enId, phrase, meaning, category: "Giao tiếp", topic,
     source: { enId, viId, enAuthor, viAuthor },
