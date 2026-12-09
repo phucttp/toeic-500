@@ -107,8 +107,26 @@ const VOCAB_DECK = (() => {
     id: `${key}-${index + 1}`, phrase, meaning, example, category,
   }));
   const droneCards = withIds(drone, "drone", "Drone");
-  return withIds(toeic, "toeic", "TOEIC").flatMap((card, index) => {
+  const core = withIds(toeic, "toeic", "TOEIC").flatMap((card, index) => {
     const match = droneCards[Math.floor(index / 3)];
     return index % 3 === 2 && match ? [card, match] : [card];
   });
+  const conversation = VOCAB_EXPANSION.conversation.map(([phrase, meaning, enId, viId, enAuthor, viAuthor, topic]) => ({
+    id: "tatoeba-" + enId, phrase, meaning, category: "Giao tiếp", topic,
+    source: { enId, viId, enAuthor, viAuthor },
+  }));
+  const extraDrone = VOCAB_EXPANSION.drone.map(([phrase, meaning, topic, key]) => ({
+    id: "drone-extra-" + key, phrase, meaning, category: "Drone", topic,
+  }));
+
+  // Keep existing IDs and the first four cards. Rotate new topics in the default queue.
+  const deck = core.slice(0, 4);
+  for (let index = 0; index < conversation.length; index += 3) {
+    const group = index / 3;
+    if (core[group + 4]) deck.push(core[group + 4]);
+    deck.push(...conversation.slice(index, index + 3));
+    if (extraDrone[group]) deck.push(extraDrone[group]);
+  }
+  deck.push(...extraDrone.slice(Math.ceil(conversation.length / 3)));
+  return deck;
 })();

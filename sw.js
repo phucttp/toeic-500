@@ -3,11 +3,12 @@
 const scope = new URL(self.registration.scope);
 const cachePrefix = `toeic500-shell:${scope.pathname}:`;
 // Bump the version for changes to the app shell. Updated reading packs refresh separately.
-const cacheName = `${cachePrefix}v3`;
+const cacheName = `${cachePrefix}v4`;
 const shell = new Set([
   "index.html",
   "style.css",
   "plan.js",
+  "vocab-expansion.js",
   "vocab-data.js",
   "vocab.js",
   "reading-ai.js",

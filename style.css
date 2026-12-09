@@ -301,3 +301,9 @@ dialog input { display: block; width: 100%; padding: 7px; border: 1px solid var(
   .ai-fields { grid-template-columns: 1fr; }
   .ai-words li { display: grid; gap: 3px; }
 }
+
+.vocab-focus { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin: 0 0 14px; }
+.vocab-focus label { font-size: 14px; font-weight: 750; }
+.vocab-focus select { padding: 5px 8px; font: inherit; font-size: 14px; border: 1px solid var(--line); background: white; color: var(--ink); }
+.vocab-focus span, .vocab-credits, .vocab-card-source, #vocab-search-count { font-size: 13px; color: var(--muted); }
+.vocab-card-source, #vocab-search-count { margin-top: 6px; }

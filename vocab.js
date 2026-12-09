@@ -4,12 +4,14 @@ const VOCAB = (() => {
   const storageKey = "toeic500.vocab.v1";
   const intervals = [1, 3, 7, 14, 30];
   const dailyLimit = 4;
+  const topics = ["Tất cả", "Giao tiếp", "Drone", "TOEIC", "Từ của bạn"];
+  const displayNumber = new Intl.NumberFormat("vi-VN");
   const dayMs = 86_400_000;
   const dateFormat = new Intl.DateTimeFormat("vi-VN", { day: "numeric", month: "numeric", timeZone: "UTC" });
   const escapeMap = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   const safe = text => text.replace(/[&<>"']/g, char => escapeMap[char]);
   const normalize = text => text.toLocaleLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d").trim().replace(/\s+/g, " ");
-  const empty = () => ({ cards: {}, custom: [] });
+  const empty = () => ({ cards: {}, custom: [], focus: topics[0] });
   const formatDay = day => dateFormat.format(new Date(day * dayMs));
   const today = () => {
     const date = new Date();
@@ -32,7 +34,7 @@ const VOCAB = (() => {
         card && /^custom-[0-9a-f]+$/.test(card.id) &&
         [card.phrase, card.meaning, card.example].every(text => typeof text === "string"),
       ) : [];
-      return { cards, custom };
+      return { cards, custom, focus: topics.includes(saved.focus) ? saved.focus : topics[0] };
     } catch (error) {
       if (error.name !== "SyntaxError") storageFailed = true;
       return null;
@@ -53,6 +55,8 @@ const VOCAB = (() => {
   }
 
   const allCards = () => [...data.custom, ...VOCAB_DECK];
+  const inFocus = card => data.focus === topics[0] || card.category === data.focus;
+  const newToday = (records, day) => Object.values(records).filter(record => record.first === day).length;
 
   function reviewSet() {
     const day = today();
@@ -60,15 +64,16 @@ const VOCAB = (() => {
       deferred.clear();
       sessionDay = day;
     }
-    const deck = allCards();
+    const all = allCards();
+    const deck = all.filter(inFocus);
     const due = deck.filter(card => data.cards[card.id]?.due <= day)
       .sort((left, right) => data.cards[left.id].due - data.cards[right.id].due);
-    const introduced = deck.filter(card => data.cards[card.id]?.first === day).length;
+    const introduced = newToday(data.cards, day);
     const fresh = deck.filter(card => !data.cards[card.id]).slice(0, Math.max(0, dailyLimit - introduced));
     const revisit = [...deferred].map(id => due.find(card => card.id === id)).find(Boolean);
     const next = due.find(card => !deferred.has(card.id)) || fresh[0] || revisit;
     const future = deck.map(card => data.cards[card.id]?.due).filter(date => date > day);
-    return { day, due, fresh, next, nextDue: Math.min(...future), total: deck.length };
+    return { due, fresh, next, nextDue: Math.min(...future), total: all.length, active: deck.length };
   }
 
   function grade(card, remembered) {
@@ -80,7 +85,7 @@ const VOCAB = (() => {
         message = "Thẻ này đã được ôn trong một cửa sổ khác.";
         return false;
       }
-      if (!previous && Object.values(current.cards).filter(record => record.first === day).length >= dailyLimit) {
+      if (!previous && newToday(current.cards, day) >= dailyLimit) {
         message = "Bạn đã đạt lượt từ mới hôm nay.";
         return false;
       }
@@ -122,13 +127,20 @@ const VOCAB = (() => {
       <header class="page-heading vocab-heading">
         <p class="eyebrow blue">TOEIC + Drone</p>
         <h1 id="page-title" tabindex="-1">Từ vựng</h1>
-        <p>Nhìn cụm tiếng Anh, tự nhớ nghĩa rồi lật thẻ để kiểm tra.</p>
+        <p>Chọn chủ đề, nhìn từ hoặc câu tiếng Anh rồi lật thẻ để kiểm tra nghĩa.</p>
       </header>
       <div id="vocab-view">
         <div class="vocab-overview" aria-label="Số thẻ hôm nay">
           <div class="vocab-metric framed"><strong id="vocab-due">0</strong><span>Đến hạn ôn</span></div>
-          <div class="vocab-metric framed"><strong id="vocab-new">0</strong><span>Từ mới hôm nay</span></div>
-          <div class="vocab-metric framed"><strong id="vocab-total">0</strong><span>Cụm trong kho từ</span></div>
+          <div class="vocab-metric framed"><strong id="vocab-new">0</strong><span>Thẻ mới hôm nay</span></div>
+          <div class="vocab-metric framed"><strong id="vocab-total">0</strong><span>Thẻ trong kho từ</span></div>
+        </div>
+        <div class="vocab-focus">
+          <label for="vocab-focus">Chủ đề học và tra từ</label>
+          <select id="vocab-focus" aria-describedby="vocab-focus-count">
+            ${topics.map(topic => `<option>${topic}</option>`).join("")}
+          </select>
+          <span id="vocab-focus-count" aria-live="polite"></span>
         </div>
         <div class="vocab-grid">
           <section aria-label="Thẻ ôn hôm nay">
@@ -140,7 +152,7 @@ const VOCAB = (() => {
             <section class="aside-panel framed">
               <p class="eyebrow blue">Lặp lại ngắt quãng</p>
               <h2>Lịch ôn</h2>
-              <p>Mỗi ngày học tối đa ${dailyLimit} cụm mới. Thẻ tới hạn được đưa lên trước.</p>
+              <p>Mỗi ngày học tối đa ${dailyLimit} thẻ mới tính chung các chủ đề. Thẻ tới hạn trong chủ đề đang chọn được đưa lên trước.</p>
               <p class="vocab-intervals" aria-label="Các khoảng ôn">1 · 3 · 7 · 14 · 30 ngày</p>
               <p>Chọn <strong>Nhớ được</strong> để giãn khoảng ôn. Chọn <strong>Chưa nhớ</strong> để gặp lại cuối lượt và bắt đầu lại từ mốc 1 ngày.</p>
             </section>
@@ -160,10 +172,17 @@ const VOCAB = (() => {
             <details class="vocab-details framed">
               <summary>Tra kho từ</summary>
               <div class="vocab-search">
-                <label for="vocab-search">Tìm theo cụm hoặc nghĩa</label>
+                <label for="vocab-search">Tìm từ, câu hoặc nghĩa tiếng Việt</label>
                 <input id="vocab-search" type="search" placeholder="Ví dụ: battery, lịch họp">
+                <p id="vocab-search-count" role="status"></p>
                 <ul id="vocab-results" class="vocab-results"></ul>
                 <button type="button" class="text-link" data-vocab-action="more" hidden>Xem thêm</button>
+              </div>
+            </details>
+            <details class="vocab-details framed">
+              <summary>Nguồn câu giao tiếp</summary>
+              <div class="vocab-search vocab-credits">
+                <p>Các câu song ngữ được chọn từ <a href="https://tatoeba.org/vi/downloads" target="_blank" rel="noopener">Tatoeba</a>, theo <a href="https://creativecommons.org/licenses/by/2.0/fr/" target="_blank" rel="noopener">CC BY 2.0 FR</a>. Tên tác giả và liên kết tới từng câu hiện khi lật thẻ.</p>
               </div>
             </details>
           </aside>
@@ -174,6 +193,7 @@ const VOCAB = (() => {
     const find = selector => view.querySelector(selector);
     const feedback = find("#vocab-feedback");
     const search = find("#vocab-search");
+    const focus = find("#vocab-focus");
     const cardArea = find("#vocab-card");
     const batch = 12;
     let resultLimit = batch;
@@ -181,14 +201,17 @@ const VOCAB = (() => {
     let revealed = false;
 
     function renderReviews() {
-      const { due, fresh, next, nextDue, total } = reviewSet();
+      const { due, fresh, next, nextDue, total, active } = reviewSet();
       currentCard = next;
+      focus.value = data.focus;
+      find("#vocab-focus-count").textContent = `${displayNumber.format(active)} thẻ`;
       find("#vocab-due").textContent = due.length;
       find("#vocab-new").textContent = fresh.length;
-      find("#vocab-total").textContent = total;
+      find("#vocab-total").textContent = displayNumber.format(total);
       find("#vocab-storage").hidden = !storageFailed;
       if (!next) {
-        const date = Number.isFinite(nextDue) ? `Đợt ôn kế tiếp · ${formatDay(nextDue)}.` : "Bạn có thể thêm cụm từ vào kho.";
+        const date = Number.isFinite(nextDue) ? `Đợt ôn kế tiếp · ${formatDay(nextDue)}.` :
+          active ? "Bạn có thể tra thẻ trong kho hoặc chọn chủ đề khác." : "Chủ đề này chưa có thẻ để ôn.";
         cardArea.innerHTML = `<div class="vocab-empty">
           <p class="eyebrow blue">Xong lượt hôm nay</p>
           <h2 tabindex="-1">Đã ôn hết thẻ hôm nay</h2>
@@ -200,12 +223,16 @@ const VOCAB = (() => {
       const status = data.cards[next.id] ? "Ôn lại" : "Thẻ mới";
       cardArea.innerHTML = `
         <div class="vocab-card-main">
-          <p class="eyebrow">${next.category} <span aria-hidden="true">/</span> ${status}</p>
+          <p class="eyebrow">${safe(next.topic || next.category)} <span aria-hidden="true">/</span> ${status}</p>
           <h2 lang="en">${safe(next.phrase)}</h2>
           ${revealed ? `<div class="vocab-answer">
             <p class="vocab-meaning">${safe(next.meaning)}</p>
             ${next.example ? `<p class="vocab-example" lang="en">${safe(next.example)}</p>` : ""}
-          </div>` : '<p class="vocab-prompt">Cụm này nghĩa là gì?</p>'}
+            ${next.source ? `<p class="vocab-card-source">Tatoeba ·
+              <a href="https://tatoeba.org/sentences/show/${next.source.enId}" target="_blank" rel="noopener">EN · ${safe(next.source.enAuthor)}</a> ·
+              <a href="https://tatoeba.org/sentences/show/${next.source.viId}" target="_blank" rel="noopener">VI · ${safe(next.source.viAuthor)}</a>
+            </p>` : ""}
+          </div>` : '<p class="vocab-prompt">Thẻ này nghĩa là gì?</p>'}
         </div>
         <div class="vocab-card-actions">
           ${revealed ? `<button type="button" class="outlined" data-vocab-action="forgot">Chưa nhớ</button>
@@ -216,7 +243,9 @@ const VOCAB = (() => {
 
     function renderSearch() {
       const query = normalize(search.value);
-      const matches = allCards().filter(card => !query || normalize(`${card.phrase} ${card.meaning} ${card.category}`).includes(query));
+      const matches = allCards().filter(card => inFocus(card) &&
+        (!query || normalize(`${card.phrase} ${card.meaning} ${card.topic || card.category}`).includes(query)));
+      find("#vocab-search-count").textContent = `${displayNumber.format(matches.length)} kết quả`;
       find("#vocab-results").innerHTML = matches.slice(0, resultLimit).map(card =>
         `<li><strong lang="en">${safe(card.phrase)}</strong><span>${safe(card.meaning)}</span></li>`,
       ).join("") || "<li>Chưa có cụm nào khớp.</li>";
@@ -240,6 +269,16 @@ const VOCAB = (() => {
       }
     });
 
+    focus.addEventListener("change", () => {
+      const topic = focus.value;
+      update(current => { current.focus = topic; });
+      resultLimit = batch;
+      revealed = false;
+      feedback.textContent = "";
+      renderReviews();
+      renderSearch();
+    });
+
     search.addEventListener("input", () => {
       resultLimit = batch;
       renderSearch();
@@ -253,7 +292,11 @@ const VOCAB = (() => {
       if (error) return;
       form.reset();
       if (!revealed) renderReviews();
-      else find("#vocab-total").textContent = allCards().length;
+      else {
+        const cards = allCards();
+        find("#vocab-total").textContent = displayNumber.format(cards.length);
+        find("#vocab-focus-count").textContent = `${displayNumber.format(cards.filter(inFocus).length)} thẻ`;
+      }
       find("#vocab-storage").hidden = !storageFailed;
       renderSearch();
     });
