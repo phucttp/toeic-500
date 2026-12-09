@@ -88,6 +88,57 @@ const READING_AI = (() => {
     </article>`;
   }
 
+  function bindReadings(result, id, label, getLessons, getSelected, setSelected) {
+    function show() {
+      const lessons = getLessons();
+      const selectedIndex = getSelected();
+      if (!lessons.length) {
+        result.replaceChildren();
+        return;
+      }
+      result.innerHTML = `<label for="${id}">${label}
+        <select id="${id}">${lessons.map((item, index) =>
+          `<option value="${index}" ${index === selectedIndex ? "selected" : ""}>${escape(item.title)}</option>`).join("")}</select>
+      </label>${renderLesson(lessons[selectedIndex])}`;
+    }
+
+    result.addEventListener("change", event => {
+      if (event.target.id !== id) return;
+      setSelected(Number(event.target.value));
+      show();
+      result.querySelector("select").focus();
+    });
+    result.addEventListener("click", event => {
+      const button = event.target.closest("[data-ai-word]");
+      if (!button) return;
+      const word = getLessons()[getSelected()].vocabulary[Number(button.dataset.aiWord)];
+      const error = VOCAB.addPhrase(word.phrase, word.meaning, word.example);
+      result.querySelector(".ai-word-status").textContent = error || `Đã thêm “${word.phrase}” vào thẻ ôn.`;
+      if (!error) button.disabled = true;
+    });
+    return show;
+  }
+
+  let packSelected = 0;
+  function mountPack(section) {
+    const pack = typeof READING_PACK !== "undefined" && Array.isArray(READING_PACK) ?
+      READING_PACK.filter(validLesson) : [];
+    if (!pack.length) {
+      section.hidden = true;
+      return;
+    }
+    section.innerHTML = `<details class="ai-generator framed">
+      <summary>Bài đọc soạn sẵn · ${pack.length} bài</summary>
+      <div class="ai-content">
+        <p>Mỗi bài có 3 câu hỏi và 5 cụm từ để thêm vào lịch ôn. Bài đã tải đọc được offline.</p>
+        <div class="ai-result"></div>
+      </div>
+    </details>`;
+    const show = bindReadings(section.querySelector(".ai-result"), "pack-choice", "Chọn bài", () => pack,
+      () => packSelected, index => { packSelected = index; });
+    show();
+  }
+
   function mount(section) {
     if (!["https:", "http:"].includes(location.protocol)) {
       section.hidden = true;
@@ -123,6 +174,8 @@ const READING_AI = (() => {
     const form = section.querySelector(".ai-form");
     const status = section.querySelector(".ai-status");
     const result = section.querySelector(".ai-result");
+    const showLessons = bindReadings(result, "ai-saved", "Bài đã lưu", () => state.lessons,
+      () => selected, index => { selected = index; });
     const connection = section.querySelector(".ai-connection");
     form.elements.endpoint.value = state.endpoint;
     form.elements.code.value = accessCode;
@@ -175,32 +228,6 @@ const READING_AI = (() => {
       }
     });
 
-    function showLessons() {
-      if (!state.lessons.length) {
-        result.innerHTML = "";
-        return;
-      }
-      result.innerHTML = `<label for="ai-saved">Bài đã lưu
-        <select id="ai-saved">${state.lessons.map((item, index) =>
-          `<option value="${index}" ${index === selected ? "selected" : ""}>${escape(item.title)}</option>`).join("")}</select>
-      </label>${renderLesson(state.lessons[selected])}`;
-    }
-
-    result.addEventListener("change", event => {
-      if (event.target.id !== "ai-saved") return;
-      selected = Number(event.target.value);
-      showLessons();
-      result.querySelector("#ai-saved").focus();
-    });
-    result.addEventListener("click", event => {
-      const button = event.target.closest("[data-ai-word]");
-      if (!button) return;
-      const word = state.lessons[selected].vocabulary[Number(button.dataset.aiWord)];
-      const error = VOCAB.addPhrase(word.phrase, word.meaning, word.example);
-      result.querySelector(".ai-word-status").textContent = error || `Đã thêm “${word.phrase}” vào thẻ ôn.`;
-      if (!error) button.disabled = true;
-    });
-
     refresh = () => {
       form.querySelector(".ai-create").disabled = pending;
       status.textContent = message;
@@ -210,5 +237,5 @@ const READING_AI = (() => {
     refresh();
   }
 
-  return { mount };
+  return { mount, mountPack };
 })();

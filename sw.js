@@ -2,8 +2,8 @@
 
 const scope = new URL(self.registration.scope);
 const cachePrefix = `toeic500-shell:${scope.pathname}:`;
-// Bump the version when changing an app file in this list.
-const cacheName = `${cachePrefix}v2`;
+// Bump the version for changes to the app shell. Updated reading packs refresh separately.
+const cacheName = `${cachePrefix}v3`;
 const shell = new Set([
   "index.html",
   "style.css",
@@ -11,6 +11,7 @@ const shell = new Set([
   "vocab-data.js",
   "vocab.js",
   "reading-ai.js",
+  "reading-pack.js",
   "app.js",
   "install.js",
   "manifest.webmanifest",
@@ -18,6 +19,7 @@ const shell = new Set([
   "icons/app-512.png",
 ].map(path => new URL(path, scope).href));
 const entry = new URL("index.html", scope).href;
+const readingPack = new URL("reading-pack.js", scope).href;
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
@@ -35,6 +37,22 @@ self.addEventListener("activate", event => {
   })());
 });
 
+async function refreshReadingPack(cache, request) {
+  try {
+    const response = await fetch(new Request(request, {
+      cache: "no-cache",
+      signal: AbortSignal.timeout(3500),
+    }));
+    if (response.ok) {
+      await cache.put(readingPack, response.clone()).catch(() => {});
+      return response;
+    }
+  } catch {
+    // The previously downloaded pack is still available offline.
+  }
+  return (await cache.match(readingPack)) || Response.error();
+}
+
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
@@ -47,6 +65,7 @@ self.addEventListener("fetch", event => {
   if (!shell.has(asset)) return;
   event.respondWith((async () => {
     const cache = await caches.open(cacheName);
+    if (asset === readingPack) return refreshReadingPack(cache, event.request);
     return (await cache.match(asset)) || fetch(event.request);
   })());
 });

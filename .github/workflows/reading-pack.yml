@@ -1,0 +1,67 @@
+name: Tạo và đăng bài đọc TOEIC
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: Chủ đề
+        type: choice
+        options: [mixed, drone, office, delivery]
+        default: mixed
+      level:
+        description: Độ khó
+        type: choice
+        options: [basic, practice]
+        default: basic
+      count:
+        description: Số bài mới (1–6)
+        type: number
+        default: 3
+      publish_only:
+        description: Đăng lại bộ bài hiện có
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: publish-reading-pack
+  cancel-in-progress: false
+
+jobs:
+  readings:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+
+      - name: Generate and validate the pack
+        if: ${{ !inputs.publish_only }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          READING_TOPIC: ${{ inputs.topic }}
+          READING_LEVEL: ${{ inputs.level }}
+          READING_COUNT: ${{ inputs.count }}
+        run: python3 scripts/generate-reading-pack.py --topic "$READING_TOPIC" --level "$READING_LEVEL" --count "$READING_COUNT"
+
+      - name: Commit and push the new readings
+        if: ${{ !inputs.publish_only }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- reading-pack.js
+          git commit -m 'Add TOEIC reading pack'
+          git push origin HEAD:main
+
+      # The workflow's own push doesn't start a branch-based Pages build.
+      - name: Request Pages publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/generate-reading-pack.py --check
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq '.status'
